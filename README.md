@@ -1,67 +1,92 @@
-# מקליט שיחות לדרייב (גרסה רזה)
+# Call Recorder for Drive (lean build)
 
-אפליקציית אנדרואיד אחת שמקליטה אוטומטית את כל שיחות הטלפון — נכנסות ויוצאות, שני הצדדים, בלי הודעה לצד השני — ושומרת כל הקלטה מקומית ומסנכרנת אותה לתיקייה ב-Google Drive של המשתמש, עם שם קובץ משמעותי.
+A simple Android app that automatically records every phone call — incoming and
+outgoing, both sides, with no announcement to the other side — and copies each
+recording to a Google Drive folder you choose.
 
-זוהי גרסה רזה (2.5.2.2) של [CallVault](https://github.com/madkongo/CallVault), שהוא פורק של [ShizuCallRecorder](https://github.com/kitsumed/ShizuCallRecorder). בגרסה זו הוסרו לגמרי התמלול וסיכום ה-AI: אין מנועי AI, אין תמלול ענן, אין בדיקת עדכונים, ואין שום יציאת HTTP מהאפליקציה. נשאר רק: הקלטה + סנכרון לדרייב, הכול מקומי.
+This is a lean, English-only build (version 2.5.3) of
+[CallVault](https://github.com/madkongo/CallVault), a fork of
+[ShizuCallRecorder](https://github.com/kitsumed/ShizuCallRecorder). Transcription,
+AI summaries, updates and translations were removed. What remains is only:
+**call recording + Google Drive sync, all on-device.**
 
-התיעוד המקורי של CallVault שמור ב-[README.upstream.md](README.upstream.md).
+## What it does
 
-## מה האפליקציה עושה
+- **Automatic, silent recording** of incoming and outgoing calls, both sides,
+  without the dialer's "recording started" announcement.
+- **Meaningful file names**: `date_time_direction_contact-number.m4a`, for example
+  `2026-12-20_21-33-05_out_Vardit_0501234567.m4a` (`in` = incoming, `out` = outgoing,
+  AAC .m4a audio).
+- **Local + Google Drive storage**: the recording is saved on the phone first, then
+  copied to your chosen Drive folder through Android's Storage Access Framework (SAF).
+  The app never signs in to your Google account — no OAuth, no tokens; the Drive app
+  performs the upload.
+- **No transcription, no AI, no update checks, no outgoing HTTP.** The only network
+  use is the local Wireless-debugging pairing on your own phone.
+- **Simple home screen**: one clear status ("Ready to record" / "Not recording yet"),
+  a short setup guide, and your latest recordings.
 
-- **הקלטה אוטומטית שקטה** של שיחות נכנסות ויוצאות, שני צדדי השיחה, בלי הכרזת "הקלטה החלה" ובלי צורך לגעת בחייגן.
-- **שם קובץ משמעותי** לכל הקלטה, בתבנית:
-  `תאריך_שעה_כיוון_שם-איש-קשר_מספר.m4a`
-  לדוגמה: `2026-12-20_21-33-05_out_ורדית_0501234567.m4a`
-  (הכיוון הוא `in` לשיחה נכנסת ו-`out` לשיחה יוצאת; הפורמט AAC ‏.m4a).
-- **אחסון מקומי + Google Drive**: ההקלטה נשמרת קודם על המכשיר, ואז מועתקת לתיקיית Drive שהמשתמש בחר, דרך מנגנון SAF של אנדרואיד (Storage Access Framework). האפליקציה לא מתחברת לחשבון Google בעצמה — אין OAuth, אין טוקנים; ההעלאה נעשית בידי אפליקציית Drive.
-- **בלי תמלול ובלי סיכום AI** — הממשק, המנועים המקומיים (whisper/llama) ותמלול הענן הוסרו או נוטרלו לחלוטין.
-- **בלי יציאת HTTP**: נקודת היציאה היחידה לרשת בקוד מסרבת לכל בקשה. אין בדיקת עדכונים, אין הורדת מודלים, אין אנליטיקה. הרשאת `INTERNET` נשארה רק כי אנדרואיד דורש אותה לכל סוקט — כולל החיבור המקומי ל-ADB על המכשיר עצמו שעליו עובד הצימוד.
-- **נעילת אפליקציה** ביומטרית (אופציונלי).
+## Requirements
 
-## דרישות
+- Android 11 or newer (arm64).
+- Developer options and Wireless debugging turned on, and kept on.
+- A one-time pairing with the 6-digit code from
+  *Settings → Developer options → Wireless debugging → Pair device with pairing code*.
+  No Shizuku or other helper app is needed; pairing is built in.
+- A Google Drive folder chosen in the app.
 
-- אנדרואיד 11 ומעלה (minSdk 30).
-- **אפשרויות מפתחים + Wireless debugging (ניפוי באגים אלחוטי) דלוקים**, וצימוד חד-פעמי עם קוד בן 6 ספרות. הצימוד מובנה באפליקציה — לא צריך Shizuku ולא אפליקציות נוספות.
-- חשבון Google עם אפליקציית Drive, אם רוצים סנכרון לדרייב.
+## Setup
 
-## התקנה וצימוד
+1. Install the APK. Google Play Protect may block it because of the sensitive
+   permissions (call log / contacts) — this is expected for a call recorder that is
+   not from the Play Store. If there is no "Install anyway" option, temporarily turn
+   off Play Protect app scanning, install, then turn scanning back on.
+2. Open the app and follow the short wizard: choose storage (local + Drive folder)
+   and automatic recording.
+3. Allow the permissions the app asks for (phone, contacts, call log, notifications).
+4. Turn on Developer options and Wireless debugging, then pair once with the
+   6-digit pairing code.
+5. Allow Autostart and set battery usage to "No restrictions" so recording keeps
+   working in the background.
+6. Make a short test call and check that the file appears in the app and in Drive,
+   with both sides audible and no announcement.
 
-1. התקינו את ה-APK (אישור התקנה ממקור לא מוכר). שימו לב: **Google Play Protect עלול לחסום** את ההתקנה בגלל ההרשאות הרגישות (יומן שיחות/אנשי קשר) — זו התנהגות צפויה לאפליקציית הקלטה שלא מגיעה מהחנות. אפשר לאשר "התקן בכל זאת", או לכבות זמנית את סריקת Play Protect, להתקין, ולהחזיר אותה מיד אחר כך.
-2. הפעילו אפשרויות מפתחים (לחיצה 7 פעמים על מספר הגרסה/‏HyperOS בהגדרות) והדליקו **USB debugging** ו-**Wireless debugging**. השאירו אותם דלוקים.
-3. פתחו את האפליקציה ועברו את האשף: אשרו הרשאות, בחרו אחסון מקומי + Drive ובחרו תיקיית Drive (למשל תיקייה חדשה "הקלטות שיחות").
-4. צמדו פעם אחת: באשף יוצג שלב צימוד — בהגדרות Wireless debugging בחרו "צימוד מכשיר באמצעות קוד צימוד" והזינו את הקוד בן 6 הספרות באפליקציה. הטלפון צריך להיות מחובר ל-Wi-Fi בשלב הזה.
-5. במכשירי Xiaomi/HyperOS: הפעילו **Autostart** לאפליקציה והגדירו סוללה על "ללא הגבלות", אחרת המערכת עלולה להרוג אותה ברקע.
-6. עשו שיחת בדיקה וודאו: שומעים את שני הצדדים, אין הודעה לצד השני, והקובץ הגיע לתיקיית ה-Drive עם השם הצפוי.
+## Limitations
 
-## בנייה מהקוד
+- After restarting the phone, connect to Wi-Fi once so recording can resume.
+- Wi-Fi Calling (VoWiFi) calls may not be recorded.
+- Developer options and Wireless debugging must stay on.
+- Recordings are not encrypted beyond Android's device encryption. File names in
+  Drive contain the contact name and number.
 
-דרוש JDK 17+ ו-Android SDK (עם NDK). מהשורש:
+## Building
 
-```bash
+You need JDK 21 and the Android SDK (compileSdk 36, NDK 27). Then:
+
+```sh
 ./gradlew :app:assembleRelease
 ```
 
-ה-APK ייווצר תחת `app/build/outputs/apk/release/`.
+Release signing uses a local keystore at `signing/callvault-signing.keystore`
+(not included in this source tree) with the password in the
+`CALLVAULT_SIGNING_PASSWORD` environment variable. If you build with your own
+key, your APK will not install over an existing install signed with a different
+key — uninstall first (note: uninstalling removes the Wireless-debugging pairing).
 
-חתימה: מפתח החתימה **אינו** חלק מהמאגר. בלי מפתח, בניית release תצא לא חתומה (או חתומה במפתח debug בבניית debug) — APK כזה לא יתקין מעל התקנה קיימת שחתומה במפתח אחר. כדי לחתום במפתח משלכם, שימו keystore ב-`signing/callvault-signing.keystore` (התיקייה מוחרגת ב-`.gitignore`) והגדירו את הסיסמה במשתנה הסביבה `CALLVAULT_SIGNING_PASSWORD`, או השתמשו במשתני ה-CI‏ `KEYSTORE_FILE` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD`.
+The build downloads the pinned `scrcpy-server` asset during the build and verifies
+its SHA-256.
 
-## מגבלות ידועות
+## Privacy and security
 
-- **אחרי אתחול** ההקלטה מתחדשת רק אחרי שהטלפון היה מחובר ל-Wi-Fi פעם אחת. לא צריך לצמד מחדש.
-- **שיחות Wi-Fi Calling (VoWiFi/VoLTE)** עלולות לא להיות מוקלטות.
-- אפשרויות מפתחים ו-Wireless debugging חייבים להישאר דלוקים; כיבוי שלהם עוצר את ההקלטה.
-- ההקלטות אינן מוצפנות מעבר להצפנת המכשיר של אנדרואיד. שם הקובץ בדרייב מכיל שם איש קשר ומספר טלפון — גלוי לכל מי שיש לו גישה לתיקייה.
-- עדכונים אינם אוטומטיים: אין בדיקת עדכונים ואין עדכון עצמי. גרסה חדשה מתקינים ידנית מעל הקיימת (באותו מפתח חתימה).
+- Recording happens on the device; files go only to the local folder and the Drive
+  folder you chose.
+- No analytics, no crash reporting, no cloud transcription, no update checks.
+- Keeping Wireless debugging on weakens the phone's security posture: never approve
+  a pairing request you did not start yourself.
 
-## פרטיות ואבטחה
+## Credit and license
 
-- הכול רץ מקומית על המכשיר; התוכן היחיד שיוצא הוא קובץ ההקלטה לתיקיית ה-Drive שהמשתמש בחר.
-- אין Firebase, אין אנליטיקה, אין דיווח קריסות, אין WebView.
-- השארת Wireless debugging דלוקה תמיד מחלישה את מצב האבטחה של הטלפון (אפליקציות בנקאיות עלולות להזהיר). צימוד חדש דורש אישור ידני עם קוד על המכשיר עצמו.
-- הקליטו רק שיחות שאתם צד להן ובהתאם לחוק במקום מגוריכם. האחריות על השימוש היא של המשתמש.
-
-## קרדיט ורישיון
-
-- מבוסס על [CallVault](https://github.com/madkongo/CallVault) — פורק של [ShizuCallRecorder](https://github.com/kitsumed/ShizuCallRecorder) מאת kitsumed (Med). קוד הצימוד/‏mDNS של ADB מותאם מ-[RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) (Apache-2.0).
-- השינויים בגרסה זו: ברירות מחדל להקלטה אוטומטית + Drive + שם קובץ משמעותי, הסרת תמלול/סיכום AI ומנועי ה-AI, נטרול עדכון עצמי ויציאת HTTP.
-- רישיון: **GPL-3.0** (עם תנאי סעיף 7 נוספים של הפרויקט המקורי) — ראו [LICENSE](LICENSE) ו-[NOTICE.md](NOTICE.md). התוכנה ניתנת ללא כל אחריות.
+Based on CallVault (GPL-3.0), a fork of ShizuCallRecorder. See `LICENSE` and
+`NOTICE.md`. This lean build removes translations (English only), tests, docs and
+unused features from the interface; some disabled feature code remains in the
+source where removing it would risk the recording core.
