@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ CallVault: FOSS call recording, self-contained over embedded ADB
+  ~  Copyright (C) 2026-present kitsumed (Med)
+  ~  Copyright (C) 2026-present The CallVault Authors
+  ~  This software is licensed under the GNU General Public License v3 or later, with additional terms as permitted under Section 7.
+  ~  The full license text is available in the LICENSE file at the root of this project.
+  ~  This software is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  -->
+
+<!--
+   CallVault never backs anything up to the cloud: allowBackup="false" alone does not keep an app out of a device-to-device
+   transfer on Android 12+, so the cloud-backup section excludes every domain, and the device-transfer section is an EXPLICIT
+   include list (an include list leaves everything else out).
+
+   What rides a phone move (BabApps #431, F4-4):
+     - transcripts.db (+ its -wal and -shm, which SQLite recovers on first open): the stars, tags, notes, transcripts and
+       summaries, keyed by recording name, which a new phone matches against the recordings in its folder;
+     - files/transfer/: the settings snapshot (the in-app export, exportable settings only), offered once on the new phone.
+
+   What never does, by being left out: files/adbkey (the ADB private key must never leave this phone; a new phone pairs again),
+   recordings.db (its rows point at THIS phone's SAF URIs and grants), shared_prefs (pairing, transport and watchdog state).
+   The Android 11 and older rules (backup_rules.xml) stay all-excluded: that mechanism would send the data to the cloud too.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="transcripts.db" />
+        <include domain="database" path="transcripts.db-wal" />
+        <include domain="database" path="transcripts.db-shm" />
+        <include domain="file" path="transfer/" />
+    </device-transfer>
+</data-extraction-rules>
